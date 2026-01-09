@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Gym Coach Log</title>
+  <style>
+    body { font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif; margin:0; background:#f6f7fb; color:#111827;}
+    header { position:sticky; top:0; background:#111827; color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; }
+    header h1 { margin:0; font-size:16px; font-weight:900; letter-spacing:0.2px; }
+    header .right { display:flex; gap:8px; align-items:center; }
+    main { max-width:920px; margin:0 auto; padding:16px; }
+    .card { background:#fff; border-radius:16px; padding:16px; box-shadow:0 8px 22px rgba(0,0,0,0.06); margin-bottom:14px; }
+    .muted { color:#6b7280; font-size:13px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .grid { display:grid; grid-template-columns: repeat(12, 1fr); gap:12px; }
+    .col-12{ grid-column: span 12; }
+    .col-8{ grid-column: span 8; }
+    .col-6{ grid-column: span 6; }
+    .col-4{ grid-column: span 4; }
+    .col-3{ grid-column: span 3; }
+    label { display:block; font-size:12px; font-weight:900; margin-bottom:6px; color:#374151; }
+    input, select, textarea { width:100%; padding:10px 12px; border:1px solid #e5e7eb; border-radius:12px; font-size:14px; }
+    textarea { min-height:110px; resize:vertical; }
+    .btn { border:0; cursor:pointer; font-weight:950; padding:10px 12px; border-radius:12px; }
+    .btn.primary { background:#111827; color:#fff; }
+    .btn.good { background:#10b981; color:#052e1a; }
+    .btn.warn { background:#f59e0b; color:#3b2f00; }
+    .btn.danger { background:#ef4444; color:#3b0a0a; }
+    .btn.ghost { background:#e5e7eb; color:#111827; }
+    .pill { display:inline-block; padding:3px 8px; border-radius:999px; background:#eef2ff; color:#3730a3; font-size:12px; font-weight:950; }
+    .list { display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+    .item { border:1px solid #e5e7eb; border-radius:14px; padding:12px; display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+    .item h3 { margin:0; font-size:14px; }
+    .item .left { display:flex; flex-direction:column; gap:6px; }
+    .item .right { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .tiny { padding:6px 10px; border-radius:10px; font-weight:950; }
+    a.link { color:#2563eb; text-decoration:none; font-weight:950; }
+    hr { border:none; border-top:1px solid #e5e7eb; margin:16px 0; }
+    .banner { background:#f1f5f9; border:1px solid #e5e7eb; padding:10px 12px; border-radius:14px; }
+    .status { font-weight:950; }
+    @media (max-width:760px){
+      .col-8,.col-6,.col-4,.col-3{ grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Gym Coach Log</h1>
+  <div class="right">
+    <button id="btnGoToday" class="btn ghost tiny">Today</button>
+    <button id="btnGoExercise" class="btn ghost tiny" style="display:none;">Exercise</button>
+  </div>
+</header>
+
+<main>
+  <!-- PAGE 1: TODAY -->
+  <section id="viewToday" class="card">
+    <div id="resumeBanner" class="banner" style="display:none;"></div>
+
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h2 style="margin:0;">Today</h2>
+        <p class="muted" style="margin:6px 0 0 0;">Pick session → plan loads → tap exercise anytime to see technique & log sets → finish after review.</p>
+      </div>
+      <div class="row">
+        <button id="btnFinish" class="btn good">Finish workout</button>
+        <button id="btnStartFresh" class="btn warn">Start fresh day</button>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="grid">
+      <div class="col-4">
+        <label for="dayDate">Date</label>
+        <input id="dayDate" type="date" />
+      </div>
+
+      <div class="col-8">
+        <label>Choose session (loads coach plan)</label>
+        <div class="row">
+          <button class="btn primary" data-session="Upper A">Upper A</button>
+          <button class="btn primary" data-session="Upper B">Upper B</button>
+          <button class="btn primary" data-session="Legs">Legs</button>
+          <button class="btn primary" data-session="Cardio / Core">Cardio / Core</button>
+        </div>
+        <div class="muted" style="margin-top:8px;">Current session: <span id="currentSession" class="status">—</span></div>
+      </div>
+    </div>
+
+    <hr>
+
+    <h3 style="margin:0 0 8px 0;">Plan checklist (progress is inside)</h3>
+    <div class="grid">
+      <div class="col-8">
+        <label for="addExerciseSelect">Add an exercise (if you changed plan)</label>
+        <select id="addExerciseSelect"></select>
+      </div>
+      <div class="col-4" style="display:flex; align-items:flex-end;">
+        <button id="btnAddToPlan" class="btn primary" style="width:100%;">Add to plan</button>
+      </div>
+    </div>
+
+    <div id="planList" class="list"></div>
+
+    <hr>
+
+    <div class="grid">
+      <div class="col-3">
+        <label for="energy">Energy (0–10)</label>
+        <input id="energy" type="number" min="0" max="10" step="1" value="5" />
+      </div>
+      <div class="col-3">
+        <label for="sleep">Sleep (hours)</label>
+        <input id="sleep" type="number" min="0" max="14" step="0.5" value="7" />
+      </div>
+      <div class="col-3">
+        <label for="cardioMin">Cardio minutes</label>
+        <input id="cardioMin" type="number" min="0" max="240" step="5" value="0" />
+      </div>
+      <div class="col-3">
+        <label for="pain">Pain</label>
+        <select id="pain">
+          <option>None</option>
+          <option>Mild</option>
+          <option>Moderate</option>
+          <option>Severe</option>
+        </select>
+      </div>
+
+      <div class="col-12">
+        <label for="notes">Notes</label>
+        <textarea id="notes" placeholder="e.g., skipped X, knee tightness, time limits, etc."></textarea>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px;">
+      <button id="btnSaveDay" class="btn good">Save (updates resume)</button>
+      <span id="todayMsg" class="muted"></span>
+    </div>
+  </section>
+
+  <!-- PAGE 2: EXERCISE -->
+  <section id="viewExercise" class="card" style="display:none;">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h2 id="exTitle" style="margin:0;">Exercise</h2>
+        <p class="muted" id="exSub" style="margin:6px 0 0 0;">Technique + today’s sets.</p>
+      </div>
+      <div class="row">
+        <button id="btnBackToToday" class="btn primary">Back to Today</button>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="grid">
+      <div class="col-4">
+        <label for="exYoutube">YouTube link</label>
+        <input id="exYoutube" placeholder="https://youtube.com/..." />
+        <div style="margin-top:8px;">
+          <a id="exYoutubeOpen" class="link" href="#" target="_blank" rel="noopener" style="display:none;">Open YouTube</a>
+        </div>
+      </div>
+
+      <div class="col-8">
+        <label for="exTechnique">Technique (editable)</label>
+        <textarea id="exTechnique" placeholder="Write cues, joint angles, common mistakes, etc."></textarea>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+      <button id="btnSaveExerciseInfo" class="btn good">Save technique</button>
+      <span id="exMsg" class="muted"></span>
+    </div>
+
+    <hr>
+
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h3 style="margin:0;">Today’s sets</h3>
+        <p class="muted" style="margin:6px 0 0 0;">Add sets during training. This updates the Today checklist automatically.</p>
+      </div>
+      <div class="row">
+        <label style="margin:0; font-size:12px; font-weight:900; color:#374151;">Completed</label>
+        <input id="exDone" type="checkbox" />
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:10px;">
+      <div class="col-4">
+        <label for="setWeight">Weight (kg)</label>
+        <input id="setWeight" type="number" min="0" step="0.5" placeholder="e.g., 50" />
+      </div>
+      <div class="col-4">
+        <label for="setReps">Reps</label>
+        <input id="setReps" type="number" min="1" step="1" placeholder="e.g., 10" />
+      </div>
+      <div class="col-4" style="display:flex; align-items:flex-end;">
+        <button id="btnAddSet" class="btn primary" style="width:100%;">Add set</button>
+      </div>
+    </div>
+
+    <div id="setsList" class="list"></div>
+
+    <div class="row" style="margin-top:10px;">
+      <button id="btnClearSets" class="btn warn">Clear sets</button>
+      <span id="setsMsg" class="muted"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  }
+</script>
+<script src="app.js"></script>
+</body>
+</html>
